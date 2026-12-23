@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physik-Simulationen – Realschule Bayern</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #eff6ff;
+      --accent: #0ea5e9;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      padding: 28px 16px 24px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.7rem;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.98rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* Filter-Bereich */
+    .filter-panel {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      margin-bottom: 24px;
+    }
+
+    .step-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .branch-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .branch-row.hidden {
+      display: none;
+    }
+
+    .sel-btn {
+      padding: 12px 10px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sel-btn:hover {
+      border-color: #93c5fd;
+      background: var(--primary-light);
+    }
+
+    .sel-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .branch-btn.active {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #ffffff;
+    }
+
+    .selection-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .selection-info h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #1e293b;
+    }
+
+    .badge-info {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Lernbereich-Karten */
+    .lb-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .lb-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lb-tag {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .lb-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .sim-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+
+    .sim-item.available:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.12);
+      background: #ffffff;
+    }
+
+    .sim-item.planned {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .sim-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .sim-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-live {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .status-soon {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .sim-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .sim-cta {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    @media (max-width: 560px) {
+      .btn-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Interaktive Physik-Simulationen</h1>
+    <p>LehrplanPLUS – Realschule Bayern (Jahrgangsstufen 7 bis 10)</p>
+  </header>
+
+  <main class="container">
+    <section class="filter-panel" aria-label="Auswahl Jahrgangsstufe und Zweig">
+      <span class="step-label">1. Jahrgangsstufe wählen</span>
+      <div class="btn-row" id="gradeButtons">
+        <button class="sel-btn active" data-grade="7">Klasse 7</button>
+        <button class="sel-btn" data-grade="8">Klasse 8</button>
+        <button class="sel-btn" data-grade="9">Klasse 9</button>
+        <button class="sel-btn" data-grade="10">Klasse 10</button>
+      </div>
+
+      <div class="branch-row hidden" id="branchContainer">
+        <div style="grid-column: 1 / -1;">
+          <span class="step-label" style="margin-bottom: 2px;">2. Wahlpflichtfächergruppe wählen</span>
+        </div>
+        <button class="sel-btn branch-btn active" data-branch="I">Zweig I (Mathematisch-naturwiss.)</button>
+        <button class="sel-btn branch-btn" data-branch="II_III">Zweig II / III</button>
+      </div>
+    </section>
+
+    <div class="selection-info">
+      <h2 id="viewHeading">Lernbereiche – Klasse 7</h2>
+      <span class="badge-info" id="simCountBadge">LehrplanPLUS</span>
+    </div>
+
+    <div id="contentArea"></div>
+  </main>
+
+  <script>
+    // -------------------------------------------------------------
+    // DATENSTRUKTUR: Hier kannst du später neue Simulationen ergänzen!
+    // Wenn du eine neue Datei hast, trage sie einfach bei "file" ein
+    // (z. B. file: "hebel.html") – dann wird die Kachel automatisch klickbar.
+    // -------------------------------------------------------------
+    const curriculum = {
+      "7": {
+        all: [
+          {
+            lb: "LB 1",
+            title: "Naturwissenschaftliches Arbeiten & Messen",
+            sims: [
+              { name: "Einheiten & Messfehler", desc: "Länge, Masse und Volumen richtig ablesen", file: null }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Mechanik: Bewegung & Geschwindigkeit",
+            sims: [
+              { name: "Geschwindigkeit (v = s / t)", desc: "Auto auf 100-m-Strecke mit Live-s-t-Diagramm", file: "geschwindigkeit.html" }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Mechanik: Kraft",
+            sims: [
+              { name: "Kräfte & Tauziehen", desc: "Resultierende Kraft & Kräftegleichgewicht", file: "kraft.html" },
+              { name: "Hookesches Gesetz", desc: "Federdehnung und Gewichtskraft untersuchen", file: null }
+            ]
+          },
+          {
+            lb: "LB 4",
+            title: "Optik: Licht & Bildentstehung",
+            sims: [
+              { name: "Reflexion & Brechung", desc: "Lichtstrahlen an Spiegel und Prisma lenken", file: null }
+            ]
+          },
+          {
+            lb: "LB 5",
+            title: "Elektrizität & Magnetismus",
+            sims: [
+              { name: "Einfacher Stromkreis", desc: "Reihen- und Parallelschaltung aufbauen", file: null }
+            ]
+          }
+        ]
+      },
+
+      "8": {
+        I: [
+          {
+            lb: "LB 1",
+            title: "Mechanik: Kraft, Arbeit & Leistung",
+            sims: [
+              { name: "Kräfte & Tauziehen", desc: "Resultierende Kraft & Kräftegleichgewicht", file: "kraft.html" },
+              { name: "Goldene Regel der Mechanik", desc: "Hebelgesetz und Flaschenzug testen", file: null }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Druck in Flüssigkeiten & Gasen",
+            sims: [
+              { name: "Stempeldruck & Hydraulik", desc: "Kraftübertragung mit Kolbenflächen", file: null }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Elektrizitätslehre: Strom & Spannung",
+            sims: [
+              { name: "U-I-Kennlinie & Ohmsches Gesetz", desc: "Widerstand, Spannung und Stromstärke messen", file: null }
+            ]
+          },
+          {
+            lb: "LB 4",
+            title: "Wärmelehre & Energie",
+            sims: [
+              { name: "Aggregatzustände & Teilchenmodell", desc: "Temperatur und Teilchenbewegung", file: null }
+            ]
+          }
+        ],
+        II_III: [
+          {
+            lb: "LB 1",
+            title: "Mechanik: Kraft & Energie",
+            sims: [
+              { name: "Kräfte & Tauziehen", desc: "Resultierende Kraft & Kräftegleichgewicht", file: "kraft.html" },
+              { name: "Hebel & schiefe Ebene", desc: "Kraftwandler im Alltag verstehen", file: null }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Wärmelehre im Alltag",
+            sims: [
+              { name: "Wärmeübertragung", desc: "Wärmeleitung, Strömung und Strahlung", file: null }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Elektrizitätslehre: Grundlagen",
+            sims: [
+              { name: "Stromstärke & Spannung", desc: "Messgeräte richtig im Stromkreis einsetzen", file: null }
+            ]
+          }
+        ]
+      },
+
+      "9": {
+        I: [
+          {
+            lb: "LB 1",
+            title: "Elektrizitätslehre: Widerstand & Leistung",
+            sims: [
+              { name: "Elektrische Leistung (P = U · I)", desc: "Zusammenhang von Spannung, Strom und Leistung", file: null }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Mechanik: Kinematik & Dynamik",
+            sims: [
+              { name: "Geschwindigkeit (v = s / t)", desc: "Auto auf 100-m-Strecke mit Live-s-t-Diagramm", file: "geschwindigkeit.html" },
+              { name: "Beschleunigte Bewegung", desc: "Freier Fall und v-t-Diagramm", file: null }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Energie & Wärmekraftmaschinen",
+            sims: [
+              { name: "Energieerhaltung & Wirkungsgrad", desc: "Energieumwandlungsketten analysieren", file: null }
+            ]
+          }
+        ],
+        II_III: [
+          {
+            lb: "LB 1",
+            title: "Mechanik: Arbeit, Energie & Leistung",
+            sims: [
+              { name: "Geschwindigkeit (v = s / t)", desc: "Auto auf 100-m-Strecke mit Live-s-t-Diagramm", file: "geschwindigkeit.html" },
+              { name: "Kräfte & Energie", desc: "Kräftegleichgewicht und Bewegungsenergie", file: "kraft.html" }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Elektrizitätslehre im Haushalt",
+            sims: [
+              { name: "Stromkosten & Leistung", desc: "Elektrische Leistung von Alltagsgeräten", file: null }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Optik: Linsen & optische Geräte",
+            sims: [
+              { name: "Sammellinse & Auge", desc: "Strahlengang und Bildentstehung konstruieren", file: null }
+            ]
+          }
+        ]
+      },
+
+      "10": {
+        I: [
+          {
+            lb: "LB 1",
+            title: "Elektromagnetismus & Induktion",
+            sims: [
+              { name: "Transformator & Generator", desc: "Wechselspannung durch Induktion erzeugen", file: null }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Atom- & Kernphysik",
+            sims: [
+              { name: "Radioaktiver Zerfall & Halbwertszeit", desc: "Zerfallskurven interaktiv simulieren", file: null }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Elektronik & Halbleiter",
+            sims: [
+              { name: "Diode & Transistor", desc: "Kennlinien und einfache Schaltungen", file: null }
+            ]
+          }
+        ],
+        II_III: [
+          {
+            lb: "LB 1",
+            title: "Elektromagnetismus & Energieversorgung",
+            sims: [
+              { name: "Induktion & Generator", desc: "Wie im Kraftwerk Strom erzeugt wird", file: null }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Kernphysik & Strahlung",
+            sims: [
+              { name: "Halbwertszeit & Zerfall", desc: "Zufallsprozess und Strahlungsarten", file: null }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Energie der Zukunft",
+            sims: [
+              { name: "Wirkungsgrad & erneuerbare Energien", desc: "Energiebilanzen vergleichen", file: null }
+            ]
+          }
+        ]
+      }
+    };
+
+    let selectedGrade = "7";
+    let selectedBranch = "I";
+
+    const gradeBtns = document.querySelectorAll("#gradeButtons .sel-btn");
+    const branchContainer = document.getElementById("branchContainer");
+    const branchBtns = document.querySelectorAll(".branch-btn");
+    const contentArea = document.getElementById("contentArea");
+    const viewHeading = document.getElementById("viewHeading");
+    const simCountBadge = document.getElementById("simCountBadge");
+
+    function render() {
+      // Zweig-Auswahl nur ab Klasse 8 anzeigen
+      if (selectedGrade === "7") {
+        branchContainer.classList.add("hidden");
+        viewHeading.textContent = "Lernbereiche – Klasse 7";
+      } else {
+        branchContainer.classList.remove("hidden");
+        const branchLabel = selectedBranch === "I" ? "Zweig I" : "Zweig II / III";
+        viewHeading.textContent = `Lernbereiche – Klasse ${selectedGrade} (${branchLabel})`;
+      }
+
+      const data = selectedGrade === "7"
+        ? curriculum["7"].all
+        : curriculum[selectedGrade][selectedBranch];
+
+      let liveCount = 0;
+      contentArea.innerHTML = "";
+
+      data.forEach(section => {
+        const card = document.createElement("div");
+        card.className = "lb-card";
+
+        const header = document.createElement("div");
+        header.className = "lb-header";
+        header.innerHTML = `<span class="lb-tag">${section.lb}</span><span class="lb-title">${section.title}</span>`;
+        card.appendChild(header);
+
+        const grid = document.createElement("div");
+        grid.className = "sim-grid";
+
+        section.sims.forEach(sim => {
+          const isLive = Boolean(sim.file);
+          if (isLive) liveCount++;
+
+          const el = document.createElement(isLive ? "a" : "div");
+          el.className = `sim-item ${isLive ? "available" : "planned"}`;
+          if (isLive) el.href = sim.file;
+
+          el.innerHTML = `
+            <div>
+              <div class="sim-top">
+                <span class="sim-name">${sim.name}</span>
+                <span class="status ${isLive ? "status-live" : "status-soon"}">${isLive ? "Verfügbar" : "Geplant"}</span>
+              </div>
+              <div class="sim-desc">${sim.desc}</div>
+            </div>
+            ${isLive ? '<div class="sim-cta">Simulation starten →</div>' : '<div class="sim-desc" style="margin:0; font-style:italic;">Noch keine Datei verknüpft</div>'}
+          `;
+
+          grid.appendChild(el);
+        });
+
+        card.appendChild(grid);
+        contentArea.appendChild(card);
+      });
+
+      simCountBadge.textContent = `${liveCount} ${liveCount === 1 ? "Simulation" : "Simulationen"} verfügbar`;
+    }
+
+    gradeBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        gradeBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedGrade = btn.dataset.grade;
+        render();
+      });
+    });
+
+    branchBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        branchBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedBranch = btn.dataset.branch;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
