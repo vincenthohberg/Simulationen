@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physik-Simulationen – Realschule Bayern</title>
+  <style>
+    :root {
+      /* Allgemeines */
+      --general: #ee7430;
+      --general-bg: #eea977;
+
+      /* Lernbereich-Farben */
+      --lb1: #003049;
+      --lb1-bg: #719DB4;
+      --lb2: #1E4405;
+      --lb2-bg: #A3B09A;
+      --lb3: #8B2625;
+      --lb3-bg: #C78483;
+      --lb4: #264D7F;
+      --lb4-bg: #899BB7;
+      --lb5: #D33F01;
+      --lb5-bg: #F0A686;
+
+      /* Neutrale UI-Farben */
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, rgba(238, 169, 119, 0.38) 0%, #f8fafc 340px);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--general) 0%, #d95d1e 100%);
+      color: #ffffff;
+      padding: 36px 20px 34px;
+      text-align: center;
+      border-bottom: 5px solid var(--general-bg);
+      box-shadow: 0 6px 20px rgba(238, 116, 48, 0.25);
+    }
+
+    header .eyebrow {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 1rem;
+      opacity: 0.95;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: -18px auto 0;
+      padding: 0 16px 48px;
+    }
+
+    /* Filter-Panel */
+    .filter-panel {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      border: 2px solid var(--general-bg);
+      margin-bottom: 24px;
+    }
+
+    .step-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+      color: #b84b12;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .branch-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1.5px dashed var(--general-bg);
+    }
+
+    .branch-row.hidden { display: none; }
+
+    .sel-btn {
+      padding: 13px 12px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 14px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .sel-btn:hover {
+      border-color: var(--general-bg);
+      background: rgba(238, 169, 119, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .sel-btn.active {
+      background: var(--general);
+      border-color: var(--general);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(238, 116, 48, 0.35);
+    }
+
+    .branch-btn.active {
+      background: var(--lb1);
+      border-color: var(--lb1);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 48, 73, 0.28);
+    }
+
+    /* Info-Zeile */
+    .selection-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .selection-info h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .badge-info {
+      background: var(--general-bg);
+      color: #5c2406;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* Lernbereich-Karten */
+    .lb-card {
+      background: var(--card);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      border: 2px solid var(--theme-bg, var(--border));
+    }
+
+    .lb-1 { --theme: var(--lb1); --theme-bg: var(--lb1-bg); }
+    .lb-2 { --theme: var(--lb2); --theme-bg: var(--lb2-bg); }
+    .lb-3 { --theme: var(--lb3); --theme-bg: var(--lb3-bg); }
+    .lb-4 { --theme: var(--lb4); --theme-bg: var(--lb4-bg); }
+    .lb-5 { --theme: var(--lb5); --theme-bg: var(--lb5-bg); }
+
+    .lb-header {
+      background: var(--theme-bg);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 2px solid var(--theme);
+    }
+
+    .lb-tag {
+      background: var(--theme);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 5px 12px;
+      border-radius: 10px;
+      white-space: nowrap;
+      letter-spacing: 0.03em;
+    }
+
+    .lb-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+      color: #0f172a;
+    }
+
+    .lb-body { padding: 16px 18px 18px; }
+
+    /* Themenblock-Karten */
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .topic-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 2px solid var(--theme-bg);
+      border-radius: 14px;
+      padding: 16px;
+      background: #ffffff;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .topic-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--theme);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1);
+    }
+
+    .topic-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .topic-name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--theme);
+    }
+
+    .topic-count {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: var(--theme-bg);
+      color: #0f172a;
+    }
+
+    .topic-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .topic-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--theme);
+      padding: 7px 13px;
+      border-radius: 10px;
+      align-self: flex-start;
+    }
+
+    /* Themen-Detailansicht */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 2px solid var(--general);
+      color: #b84b12;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 9px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-bottom: 16px;
+      transition: all 0.15s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--general);
+      color: #ffffff;
+    }
+
+    .group-title {
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 800;
+      color: var(--theme);
+      margin: 18px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .group-title:first-child { margin-top: 0; }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .file-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      background: #f8fafc;
+      text-align: left;
+      text-decoration: none;
+      color: inherit;
+      width: 100%;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+
+    .file-card.available {
+      background: #ffffff;
+      border-color: var(--theme-bg);
+      cursor: pointer;
+    }
+
+    .file-card.available:hover {
+      transform: translateY(-2px);
+      border-color: var(--theme);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.1);
+    }
+
+    .file-card.planned {
+      opacity: 0.68;
+      cursor: default;
+    }
+
+    .file-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .file-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--theme);
+    }
+
+    .file-card.planned .file-name { color: #334155; }
+
+    .status {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .status-live { background: var(--theme); color: #fff; }
+    .status-soon { background: #e2e8f0; color: #475569; }
+
+    .file-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .file-cta {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--theme);
+    }
+
+    /* Vollbild-Overlay für geöffnete Simulationen (mit Zurück-Button) */
+    .viewer {
+      position: fixed;
+      inset: 0;
+      background: #f1f5f9;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewer.hidden { display: none; }
+
+    .viewer-bar {
+      background: var(--lb1);
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .viewer-back {
+      background: var(--general);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .viewer-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .viewer-ext {
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1.5px solid rgba(255,255,255,0.4);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .viewer-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #ffffff;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 16px 32px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 580px) {
+      .btn-row { grid-template-columns: repeat(2, 1fr); }
+      .lb-header { flex-wrap: wrap; gap: 8px; }
+      .viewer-ext { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="eyebrow">Realschule Bayern · LehrplanPLUS</span>
+    <h1>Interaktive Physik-Simulationen</h1>
+    <p>Wähle deine Jahrgangsstufe, öffne einen Themenblock und starte Simulationen, Arbeitsblätter oder Lösungen</p>
+  </header>
+
+  <main class="container">
+    <section class="filter-panel" id="filterPanel" aria-label="Auswahl Jahrgangsstufe und Zweig">
+      <span class="step-label">1. Jahrgangsstufe wählen</span>
+      <div class="btn-row" id="gradeButtons">
+        <button class="sel-btn active" data-grade="7">Klasse 7</button>
+        <button class="sel-btn" data-grade="8">Klasse 8</button>
+        <button class="sel-btn" data-grade="9">Klasse 9</button>
+        <button class="sel-btn" data-grade="10">Klasse 10</button>
+      </div>
+
+      <div class="branch-row hidden" id="branchContainer">
+        <div style="grid-column: 1 / -1;">
+          <span class="step-label" style="margin-bottom: 2px;">2. Wahlpflichtfächergruppe wählen</span>
+        </div>
+        <button class="sel-btn branch-btn active" data-branch="I">Zweig I (Mathematisch-naturwiss.)</button>
+        <button class="sel-btn branch-btn" data-branch="II_III">Zweig II / III</button>
+      </div>
+    </section>
+
+    <div class="selection-info" id="selectionInfo">
+      <h2 id="viewHeading">Lernbereiche – Klasse 7 (I)</h2>
+      <span class="badge-info" id="simCountBadge">LehrplanPLUS</span>
+    </div>
+
+    <div id="contentArea"></div>
+  </main>
+
+  <!-- Vollbild-Ansicht für geöffnete Simulationen mit festem Zurück-Button -->
+  <div class="viewer hidden" id="simViewer" role="dialog" aria-modal="true" aria-label="Simulation">
+    <div class="viewer-bar">
+      <button class="viewer-back" id="viewerBackBtn">← Zurück zur Übersicht</button>
+      <span class="viewer-title" id="viewerTitle">Simulation</span>
+      <a class="viewer-ext" id="viewerExtLink" href="#" target="_blank" rel="noopener">↗ Neuer Tab</a>
+    </div>
+    <iframe class="viewer-frame" id="viewerFrame" src="about:blank" title="Physik-Simulation"></iframe>
+  </div>
+
+  <footer>
+    Physik-Simulationen für den Unterricht · Einfach per QR-Code oder Browser öffnen
+  </footer>
+
+  <script>
+    // -------------------------------------------------------------
+    // DATENSTRUKTUR (LehrplanPLUS Realschule Bayern)
+    // Jeder Themenblock enthält eine Liste "items" mit dem Typ:
+    //   "sim" = Simulation   (öffnet sich mit Zurück-Button im Vollbild)
+    //   "ab"  = Arbeitsblatt (z. B. PDF oder HTML)
+    //   "lsg" = Lösung       (z. B. PDF oder HTML)
+    // Sobald eine Datei hochgeladen ist, ersetze file: null durch file: "dateiname.html"
+    // -------------------------------------------------------------
+    const curriculum = {
+      "7": {
+        all: [
+          {
+            lb: "LB 1",
+            title: "Mechanik",
+            topics: [
+              {
+                name: "Messen & Grundgrößen",
+                desc: "Länge, Zeit, Messbereich, Messgenauigkeit und Messfehler",
+                items: [
+                  { type: "sim", name: "Länge & Zeit messen", desc: "Messgeräte richtig ablesen & runden", file: null },
+                  { type: "ab",  name: "Arbeitsblatt: Messen", desc: "Übungen zu Einheiten & Messfehlern", file: null },
+                  { type: "lsg", name: "Lösung: Messen", desc: "Ausführliche Lösungen", file: null }
+                ]
+              },
+              {
+                name: "Geschwindigkeit & Bewegung",
+                desc: "Geradlinig gleichförmige Bewegung und Zeit-Weg-Diagramme",
+                items: [
+                  { type: "sim", name: "Geschwindigkeit (v = s / t)", desc: "Auto auf 100-m-Strecke mit Live-s-t-Diagramm", file: "geschwindigkeit.html" },
+                  { type: "sim", name: "s-t-Diagramme lesen", desc: "Verschiedene Bewegungen erkennen", file: null },
+                  { type: "ab",  name: "Arbeitsblatt: Geschwindigkeit", desc: "Rechen- und Diagrammaufgaben", file: null },
+                  { type: "lsg", name: "Lösung: Geschwindigkeit", desc: "Ausführliche Lösungen", file: null }
+                ]
+              },
+              {
+                name: "Kraft",
+                desc: "Bestimmungsstücke, Wirkungen, Wechselwirkung, Kraftmesser & Ortsfaktor",
+                items: [
+                  { type: "sim", name: "Tauziehen (Resultierende Kraft)", desc: "Kräftegleichgewicht & resultierende Kraft", file: "kraft.html" },
+                  { type: "sim", name: "Kraftmesser & Hooke", desc: "Federdehnung und Kalibrierung untersuchen", file: null },
+                  { type: "sim", name: "Bestimmungsstücke & Wirkungen", desc: "Kraftpfeile, statische & dynamische Wirkung", file: null },
+                  { type: "sim", name: "Wechselwirkungsprinzip", desc: "Actio = Reactio von Gleichgewicht abgrenzen", file: null },
+                  { type: "sim", name: "Ortsfaktor & Gewichtskraft", desc: "Masse vs. Gewichtskraft auf Erde, Mond & Mars", file: null },
+                  { type: "ab",  name: "Arbeitsblatt: Kraft", desc: "Aufgaben zu Kraftpfeilen & Gewichtskraft", file: null },
+                  { type: "lsg", name: "Lösung: Kraft", desc: "Ausführliche Lösungen", file: null }
+                ]
+              },
+              {
+                name: "Reibung, Teilchenmodell & Dichte",
+                desc: "Aggregatzustände, Reibungsarten, Volumen und Dichte",
+                items: [
+                  { type: "sim", name: "Reibung im Alltag", desc: "Haft-, Gleit- und Rollreibung vergleichen", file: null },
+                  { type: "sim", name: "Teilchenmodell", desc: "Fest, flüssig und gasförmig", file: null },
+                  { type: "sim", name: "Volumen & Dichte", desc: "Materialien anhand der Dichte bestimmen", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Optik",
+            topics: [
+              {
+                name: "Lichtausbreitung & Schatten",
+                desc: "Sender-Empfänger-Modell, Schatten und Finsternisse",
+                items: [
+                  { type: "sim", name: "Schatten & Finsternisse", desc: "Kern- und Halbschatten modellieren", file: null }
+                ]
+              },
+              {
+                name: "Reflexion, Brechung & Dispersion",
+                desc: "Spiegelbild, Totalreflexion und Spektrum",
+                items: [
+                  { type: "sim", name: "Reflexion am Spiegel", desc: "Gerichtete und diffuse Reflexion", file: null },
+                  { type: "sim", name: "Brechung & Totalreflexion", desc: "Grenzflächen & optische Hebung", file: null }
+                ]
+              },
+              {
+                name: "Optische Linsen & Auge",
+                desc: "Strahlengang, reelle/virtuelle Bilder & Sehfehler",
+                items: [
+                  { type: "sim", name: "Sammellinse & Strahlengang", desc: "Bildentstehung und Abbildungsgleichung", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Magnetismus und Elektrizitätslehre",
+            topics: [
+              {
+                name: "Magnetismus",
+                desc: "Elementarmagnete, Influenz und Erdmagnetfeld",
+                items: [
+                  { type: "sim", name: "Magnetfeld & Elementarmagnete", desc: "Stab-/Hufeisenmagnet & Erdmagnetfeld", file: null }
+                ]
+              },
+              {
+                name: "Einfacher Stromkreis",
+                desc: "Schaltsymbole, Leiter/Isolatoren und Gefahren",
+                items: [
+                  { type: "sim", name: "Stromkreise aufbauen", desc: "Alltagsschaltungen mit Schaltsymbolen", file: null },
+                  { type: "sim", name: "Leiter & Isolatoren", desc: "Leitfähigkeit verschiedener Stoffe prüfen", file: null }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+
+      "8": {
+        I: [
+          {
+            lb: "LB 1",
+            title: "Mechanik und Energie",
+            topics: [
+              {
+                name: "Kraftwandler",
+                desc: "Schiefe Ebene, Hebel und Flaschenzug",
+                items: [
+                  { type: "sim", name: "Goldene Regel der Mechanik", desc: "Kraft und Weg bei Kraftwandlern", file: null }
+                ]
+              },
+              {
+                name: "Arbeit, Leistung & Energie",
+                desc: "Energieformen, Energieerhaltung und Wirkungsgrad",
+                items: [
+                  { type: "sim", name: "Energieumwandlung & Wirkungsgrad", desc: "Potenzielle, kinetische & Spannenergie", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Wärmelehre",
+            topics: [
+              {
+                name: "Innere Energie & Temperatur",
+                desc: "Erweitertes Teilchenmodell & Aggregatzustandsänderungen",
+                items: [
+                  { type: "sim", name: "Teilchenmodell & Temperatur", desc: "Mittlere Bewegungsenergie der Teilchen", file: null }
+                ]
+              },
+              {
+                name: "Ausdehnung & Wärmetransport",
+                desc: "Anomalie des Wassers, Wärmeleitung, Strahlung & Konvektion",
+                items: [
+                  { type: "sim", name: "Wärmeausdehnung & Anomalie", desc: "Längen-/Volumenänderung von Stoffen", file: null },
+                  { type: "sim", name: "Wärmetransport", desc: "Leitung, Strömung und Strahlung", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Elektrizitätslehre",
+            topics: [
+              {
+                name: "Elektrostatik & Stromstärke",
+                desc: "Ladungstrennung, elektrisches Feld & Elementarladung",
+                items: [
+                  { type: "sim", name: "Elektrostatik & Influenz", desc: "Ladungen und elektrisches Feld", file: null },
+                  { type: "sim", name: "Stromstärke messen", desc: "Ladungstransport im Stromkreis", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 4",
+            title: "Wahlbereich: Astronomie oder Akustik",
+            topics: [
+              {
+                name: "4.1 Astronomie",
+                desc: "Weltbilder, Sonnensystem und Milchstraße",
+                items: [
+                  { type: "sim", name: "Weltbilder & Planetenbahnen", desc: "Geozentrisch vs. heliozentrisch", file: null }
+                ]
+              },
+              {
+                name: "4.2 Akustik",
+                desc: "Frequenz, Amplitude, Schallausbreitung & Hörbereich",
+                items: [
+                  { type: "sim", name: "Schall: Tonhöhe & Lautstärke", desc: "Schwingungen mit Frequenz & Amplitude", file: null }
+                ]
+              }
+            ]
+          }
+        ],
+        II_III: [
+          {
+            lb: "LB 1",
+            title: "Mechanik",
+            topics: [
+              {
+                name: "Geschwindigkeit & Bewegung",
+                desc: "Geradlinig gleichförmige Bewegung und s-t-Diagramme",
+                items: [
+                  { type: "sim", name: "Geschwindigkeit (v = s / t)", desc: "Auto auf 100-m-Strecke mit Live-s-t-Diagramm", file: "geschwindigkeit.html" }
+                ]
+              },
+              {
+                name: "Kraft",
+                desc: "Kraftwirkungen, Wechselwirkung, Hooke & Ortsfaktor",
+                items: [
+                  { type: "sim", name: "Tauziehen (Resultierende Kraft)", desc: "Kräftegleichgewicht & resultierende Kraft", file: "kraft.html" },
+                  { type: "sim", name: "Kraftmesser & Hooke", desc: "Federdehnung untersuchen", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Optik",
+            topics: [
+              {
+                name: "Licht, Spiegel & Linsen",
+                desc: "Ausbreitung, Reflexion, Brechung & optische Abbildung",
+                items: [
+                  { type: "sim", name: "Reflexion & Brechung", desc: "Lichtstrahlengang testen", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Magnetismus und Elektrizitätslehre",
+            topics: [
+              {
+                name: "Magnetismus & Stromkreise",
+                desc: "Magnetfelder, Elektrostatik, Stromstärke & Sicherheit",
+                items: [
+                  { type: "sim", name: "Einfacher Stromkreis", desc: "Schaltsymbole, Leiter & Isolatoren", file: null }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+
+      "9": {
+        I: [
+          {
+            lb: "LB 1",
+            title: "Mechanik von Flüssigkeiten und Gasen",
+            topics: [
+              {
+                name: "Druck & Auftrieb",
+                desc: "Hydraulik, Pneumatik, Boyle-Mariotte & Archimedes",
+                items: [
+                  { type: "sim", name: "Stempeldruck & Hydraulik", desc: "Hydraulischer Kraftwandler", file: null },
+                  { type: "sim", name: "Auftrieb (Archimedes)", desc: "Sinken, Schweben, Steigen", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Wärmelehre",
+            topics: [
+              {
+                name: "Gase, Wärmekapazität & Motoren",
+                desc: "Allgemeine Gasgleichung, Mischungsgesetz & Wärmekraftmaschinen",
+                items: [
+                  { type: "sim", name: "Ideales Gas", desc: "Zusammenhang von p, V und T", file: null },
+                  { type: "sim", name: "Mischungsgesetz", desc: "Wärmeaustausch berechnen", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Elektrizitätslehre",
+            topics: [
+              {
+                name: "Elektromagnetismus & Halbleiter",
+                desc: "Lorentzkraft, Leistung, Ohmsches Gesetz, Kennlinien & Diode",
+                items: [
+                  { type: "sim", name: "Elektrische Leistung (P = U · I)", desc: "Spannung, Stromstärke und Leistung", file: null },
+                  { type: "sim", name: "U-I-Kennlinien & Ohm", desc: "Widerstandsgesetz und Leiter", file: null }
+                ]
+              }
+            ]
+          }
+        ],
+        II_III: [
+          {
+            lb: "LB 1",
+            title: "Mechanik und Energie",
+            topics: [
+              {
+                name: "Kraftwandler, Energie & Druck",
+                desc: "Arbeit, Leistung, Wirkungsgrad, Schweredruck & Luftdruck",
+                items: [
+                  { type: "sim", name: "Kraftwandler & Energie", desc: "Schiefe Ebene, Hebel & Flaschenzug", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Wärmelehre",
+            topics: [
+              {
+                name: "Temperatur, Wärmetransport & Erwärmung",
+                desc: "Innere Energie, Anomalie des Wassers & spezifische Wärmekapazität",
+                items: [
+                  { type: "sim", name: "Wärmeleitung, Strahlung & Konvektion", desc: "Energietransport im Alltag", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Elektrizitätslehre",
+            topics: [
+              {
+                name: "Elektromotor, Leistung & Widerstand",
+                desc: "Spannung, elektrische Arbeit, Kennlinien & Ohmsches Gesetz",
+                items: [
+                  { type: "sim", name: "Ohmsches Gesetz & Kennlinien", desc: "Zusammenhang von U, I und R", file: null }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+
+      "10": {
+        I: [
+          {
+            lb: "LB 1",
+            title: "Mechanik",
+            topics: [
+              {
+                name: "Bewegung, Beschleunigung & Impuls",
+                desc: "Zeit-Weg-Diagramme, freier Fall, F = m · a & Stoßvorgänge",
+                items: [
+                  { type: "sim", name: "Zeit-Weg-Diagramme & Geschwindigkeit", desc: "Durchschnitts- und Momentangeschwindigkeit", file: "geschwindigkeit.html" },
+                  { type: "sim", name: "Freier Fall & Beschleunigung", desc: "Gleichmäßig beschleunigte Bewegung", file: null },
+                  { type: "sim", name: "Impuls & zentraler Stoß", desc: "Elastischer & inelastischer Stoß", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Elektrizitätslehre",
+            topics: [
+              {
+                name: "Schaltungen, Induktion & Transformator",
+                desc: "Reihen-/Parallelschaltung, Regel von Lenz, Generator & Trafo",
+                items: [
+                  { type: "sim", name: "Induktion & Lenz", desc: "Wechselspannung und Wirbelströme", file: null },
+                  { type: "sim", name: "Transformator & Energieübertragung", desc: "Hochspannungsleitung & Wirkungsgrad", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Atom- und Kernphysik",
+            topics: [
+              {
+                name: "Radioaktivität & Halbwertszeit",
+                desc: "Kernmodell, α-/β-/γ-Strahlung, Zerfallsgesetz & Strahlenschutz",
+                items: [
+                  { type: "sim", name: "Halbwertszeit & Zerfall", desc: "Zerfallsdiagramme simulieren", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 4",
+            title: "Energieversorgung",
+            topics: [
+              {
+                name: "Kraftwerke, Speicher & Umwelt",
+                desc: "Fossil vs. regenerativ, gekoppelte Systeme & Nachhaltigkeit",
+                items: [
+                  { type: "sim", name: "Kraftwerke & Wirkungsgrad", desc: "Energieumwandlung und Entwertung", file: null }
+                ]
+              }
+            ]
+          }
+        ],
+        II_III: [
+          {
+            lb: "LB 1",
+            title: "Mechanik",
+            topics: [
+              {
+                name: "Zeit-Weg-Diagramme & Beschleunigung",
+                desc: "Geschwindigkeit, freier Fall & kinetische Energie",
+                items: [
+                  { type: "sim", name: "Zeit-Weg-Diagramme & Geschwindigkeit", desc: "Durchschnitts- und Momentangeschwindigkeit", file: "geschwindigkeit.html" }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 2",
+            title: "Elektrizitätslehre",
+            topics: [
+              {
+                name: "Induktion, Generator & Transformator",
+                desc: "Stromkreise, Regel von Lenz & Energieübertragung",
+                items: [
+                  { type: "sim", name: "Generator & Transformator", desc: "Energieübertragung über weite Strecken", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 3",
+            title: "Atom- und Kernphysik",
+            topics: [
+              {
+                name: "Radioaktivität & Kernmodell",
+                desc: "Strahlungsarten, Halbwertszeit, Nutzen und Gefahren",
+                items: [
+                  { type: "sim", name: "Halbwertszeit & Zerfall", desc: "Zufallsprozess und Strahlungsarten", file: null }
+                ]
+              }
+            ]
+          },
+          {
+            lb: "LB 4",
+            title: "Energieversorgung",
+            topics: [
+              {
+                name: "Wärmekraftmaschinen & -kraftwerke",
+                desc: "Energieträger, Speichertechniken & Umwelt",
+                items: [
+                  { type: "sim", name: "Wärmekraftwerke & Speicher", desc: "Energiebilanzen vergleichen", file: null }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    };
+
+    const TYPE_LABELS = {
+      sim: "Interaktive Simulationen",
+      ab: "Arbeitsblätter",
+      lsg: "Lösungen"
+    };
+
+    let selectedGrade = "7";
+    let selectedBranch = "I";
+    let activeTopic = null; // { section, topic }
+
+    const gradeBtns = document.querySelectorAll("#gradeButtons .sel-btn");
+    const branchContainer = document.getElementById("branchContainer");
+    const branchBtns = document.querySelectorAll(".branch-btn");
+    const filterPanel = document.getElementById("filterPanel");
+    const selectionInfo = document.getElementById("selectionInfo");
+    const contentArea = document.getElementById("contentArea");
+    const viewHeading = document.getElementById("viewHeading");
+    const simCountBadge = document.getElementById("simCountBadge");
+
+    // Viewer-Elemente
+    const simViewer = document.getElementById("simViewer");
+    const viewerFrame = document.getElementById("viewerFrame");
+    const viewerTitle = document.getElementById("viewerTitle");
+    const viewerExtLink = document.getElementById("viewerExtLink");
+    const viewerBackBtn = document.getElementById("viewerBackBtn");
+
+    function openSimulation(name, file) {
+      viewerTitle.textContent = name;
+      viewerFrame.src = file;
+      viewerExtLink.href = file;
+      simViewer.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeSimulation() {
+      simViewer.classList.add("hidden");
+      viewerFrame.src = "about:blank";
+      document.body.style.overflow = "";
+    }
+
+    viewerBackBtn.addEventListener("click", closeSimulation);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !simViewer.classList.contains("hidden")) {
+        closeSimulation();
+      }
+    });
+
+    function render() {
+      if (activeTopic) {
+        renderTopicDetail(activeTopic.section, activeTopic.topic);
+        return;
+      }
+
+      filterPanel.style.display = "";
+      selectionInfo.style.display = "flex";
+
+      if (selectedGrade === "7") {
+        branchContainer.classList.add("hidden");
+        viewHeading.textContent = "Lernbereiche – Klasse 7 (I)";
+      } else {
+        branchContainer.classList.remove("hidden");
+        const branchLabel = selectedBranch === "I" ? "Zweig I" : "Zweig II / III";
+        viewHeading.textContent = `Lernbereiche – Klasse ${selectedGrade} (${branchLabel})`;
+      }
+
+      const data = selectedGrade === "7"
+        ? curriculum["7"].all
+        : curriculum[selectedGrade][selectedBranch];
+
+      let liveCount = 0;
+      contentArea.innerHTML = "";
+
+      data.forEach(section => {
+        const lbNum = section.lb.replace(/\D/g, "") || "1";
+        const card = document.createElement("div");
+        card.className = `lb-card lb-${lbNum}`;
+
+        const header = document.createElement("div");
+        header.className = "lb-header";
+        header.innerHTML = `<span class="lb-tag">${section.lb}</span><span class="lb-title">${section.title}</span>`;
+        card.appendChild(header);
+
+        const body = document.createElement("div");
+        body.className = "lb-body";
+
+        const grid = document.createElement("div");
+        grid.className = "topic-grid";
+
+        section.topics.forEach(topic => {
+          const liveInTopic = topic.items.filter(i => Boolean(i.file)).length;
+          liveCount += liveInTopic;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "topic-card";
+          btn.innerHTML = `
+            <div>
+              <div class="topic-top">
+                <span class="topic-name">${topic.name}</span>
+                <span class="topic-count">${liveInTopic}/${topic.items.length} aktiv</span>
+              </div>
+              <div class="topic-desc">${topic.desc}</div>
+            </div>
+            <span class="topic-cta">Thema öffnen →</span>
+          `;
+          btn.addEventListener("click", () => {
+            activeTopic = { section, topic };
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+
+          grid.appendChild(btn);
+        });
+
+        body.appendChild(grid);
+        card.appendChild(body);
+        contentArea.appendChild(card);
+      });
+
+      simCountBadge.textContent = `${liveCount} ${liveCount === 1 ? "Datei" : "Dateien"} verfügbar`;
+    }
+
+    function renderTopicDetail(section, topic) {
+      filterPanel.style.display = "none";
+      selectionInfo.style.display = "none";
+
+      const lbNum = section.lb.replace(/\D/g, "") || "1";
+      contentArea.innerHTML = "";
+
+      const backBtn = document.createElement("button");
+      backBtn.type = "button";
+      backBtn.className = "back-btn";
+      backBtn.textContent = "← Zurück zu den Lernbereichen";
+      backBtn.addEventListener("click", () => {
+        activeTopic = null;
+        render();
+      });
+      contentArea.appendChild(backBtn);
+
+      const card = document.createElement("div");
+      card.className = `lb-card lb-${lbNum}`;
+
+      const header = document.createElement("div");
+      header.className = "lb-header";
+      header.innerHTML = `
+        <span class="lb-tag">${section.lb}</span>
+        <div>
+          <div class="lb-title">${topic.name}</div>
+          <div style="font-size:0.86rem; color:#1e293b;">${topic.desc}</div>
+        </div>
+      `;
+      card.appendChild(header);
+
+      const body = document.createElement("div");
+      body.className = "lb-body";
+
+      ["sim", "ab", "lsg"].forEach(type => {
+        const items = topic.items.filter(i => i.type === type);
+        if (items.length === 0) return;
+
+        const gTitle = document.createElement("div");
+        gTitle.className = "group-title";
+        gTitle.textContent = TYPE_LABELS[type];
+        body.appendChild(gTitle);
+
+        const grid = document.createElement("div");
+        grid.className = "item-grid";
+
+        items.forEach(item => {
+          const isLive = Boolean(item.file);
+          const el = document.createElement(isLive ? "button" : "div");
+          el.className = `file-card ${isLive ? "available" : "planned"}`;
+          if (isLive) {
+            el.type = "button";
+            el.addEventListener("click", () => openSimulation(item.name, item.file));
+          }
+
+          el.innerHTML = `
+            <div>
+              <div class="file-top">
+                <span class="file-name">${item.name}</span>
+                <span class="status ${isLive ? "status-live" : "status-soon"}">${isLive ? "Startklar" : "Geplant"}</span>
+              </div>
+              <div class="file-desc">${item.desc}</div>
+            </div>
+            <div class="file-cta">${isLive ? "Öffnen →" : "Noch nicht verknüpft"}</div>
+          `;
+          grid.appendChild(el);
+        });
+
+        body.appendChild(grid);
+      });
+
+      card.appendChild(body);
+      contentArea.appendChild(card);
+    }
+
+    gradeBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        gradeBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedGrade = btn.dataset.grade;
+        activeTopic = null;
+        render();
+      });
+    });
+
+    branchBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        branchBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedBranch = btn.dataset.branch;
+        activeTopic = null;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
